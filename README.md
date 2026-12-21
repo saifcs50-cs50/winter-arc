@@ -99,7 +99,7 @@ You need the Android SDK and JDK 21.
 
 ## What was tested
 
-The 152 unit tests and the web build pass. The 7 contract tests for the Swift hub, written from the Node hub's
+The 154 unit tests and the web build pass. The 7 contract tests for the Swift hub, written from the Node hub's
 behaviour, are skipped unless you build the Swift binary (see [Mac](#mac)). I didn't rebuild or run the Android app or the Mac app bundles while preparing this repository, so treat
 those two builds as untested here.
 

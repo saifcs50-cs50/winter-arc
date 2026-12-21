@@ -37,9 +37,9 @@ const formatters = new Map<string, Intl.DateTimeFormat>()
 
 /** Date and time parts on the clock of `timeZone`, or of this device when it is left out. */
 function clockParts(date: Date, timeZone?: string): Record<string, string> {
-  const id = timeZone ?? ''
+  // A formatter keeps the zone it was made with and the device's changes with travel, so only named zones are kept.
   const formatter =
-    formatters.get(id) ??
+    (timeZone ? formatters.get(timeZone) : undefined) ??
     new Intl.DateTimeFormat('en-US', {
       timeZone,
       hourCycle: 'h23',
@@ -50,7 +50,7 @@ function clockParts(date: Date, timeZone?: string): Record<string, string> {
       minute: '2-digit',
       timeZoneName: 'shortOffset',
     })
-  formatters.set(id, formatter)
+  if (timeZone) formatters.set(timeZone, formatter)
   return Object.fromEntries(formatter.formatToParts(date).map((p) => [p.type, p.value]))
 }
 

@@ -60,6 +60,15 @@ describe('existing data', () => {
     expect(c.textContent).not.toContain('92 days done')
   })
 
+  test('a finished arc counts out of 92 days in the card and the tile, even when started late', () => {
+    const late = fresh()
+    late.set('day/2026-12-20', 'studyHours', 4)
+    const c = open(late, '2027-01-05')
+    goTo('Arc')
+    expect(c.textContent).toContain('0 of 92 days counted')
+    expect(c.querySelector('.tile.hero .value')!.textContent).toBe('0 of 92 days')
+  })
+
   test('starting a new arc keeps every logged day', () => {
     const store = legacy()
     open(store, '2027-01-05')

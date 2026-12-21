@@ -82,3 +82,19 @@ describe('the date line', () => {
     }
   })
 })
+
+describe('the device clock', () => {
+  test('follows the device into another time zone while the app stays open', () => {
+    const before = process.env.TZ
+    const at = new Date('2026-12-22T03:00:00Z')
+    try {
+      process.env.TZ = 'Asia/Riyadh'
+      expect(formatTime(at)).toBe('06:00')
+      process.env.TZ = 'Asia/Kolkata'
+      expect(formatTime(at)).toBe('08:30')
+      expect(offsetLabel(at)).toBe('GMT+5:30')
+    } finally {
+      process.env.TZ = before
+    }
+  })
+})

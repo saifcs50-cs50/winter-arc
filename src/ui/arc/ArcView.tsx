@@ -72,6 +72,7 @@ export function ArcView() {
   const summary = arcSummary(today, get, settings)
   const stage = arcStage(today, arcStart)
   const dayNumber = arcDayNumber(today, arcStart) ?? (stage === 'after' ? ARC_DAYS : 0)
+  const countedOutOf = stage === 'after' ? ARC_DAYS : summary.elapsed || ARC_DAYS
   const phaseFill = (start: number, length: number) => `${Math.max(0, Math.min(1, (dayNumber - start) / length)) * 100}%`
 
   return (
@@ -82,7 +83,7 @@ export function ArcView() {
           <div className="label">Days that counted (all 5 core done)</div>
           <div className="value">
             {summary.counted}
-            <small> of {summary.elapsed || ARC_DAYS} {stage === 'running' ? 'so far' : dayWord(summary.elapsed || ARC_DAYS)}</small>
+            <small> of {countedOutOf} {stage === 'running' ? 'so far' : dayWord(countedOutOf)}</small>
           </div>
         </div>
         <div className="tile">
