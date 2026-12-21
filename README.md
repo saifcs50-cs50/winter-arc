@@ -1,5 +1,7 @@
 # Winter Arc
 
+[![test](https://github.com/saifcs50-cs50/winter-arc/actions/workflows/test.yml/badge.svg)](https://github.com/saifcs50-cs50/winter-arc/actions/workflows/test.yml)
+
 I built Winter Arc to keep my study, workouts and the five daily prayers on track for 92 days, from 1 October to
 31 December 2026. It has an Android app and a Mac app that sync over your local Wi-Fi or the phone's hotspot, with no
 cloud and no account.
