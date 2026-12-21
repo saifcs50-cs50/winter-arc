@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
-import { arcEnd, arcStage, arcWeeks, weekOf, type ArcWeek, type DateKey } from '../../core/dates.ts'
+import { arcEnd, arcStage, arcWeeks, dayWord, weekOf, type ArcWeek, type DateKey } from '../../core/dates.ts'
 import { PRAYERS } from '../../core/prayer.ts'
 import { fractionSeries, movingAverage, reviewPeriod, series, type Point } from '../../core/review.ts'
 import { reviewRecord } from '../../core/store.ts'
@@ -47,8 +47,9 @@ function ChartCard({ title, sub, children }: { title: string; sub: string; child
   )
 }
 
-function hasData(points: Point[]): boolean {
-  return points.some((p) => p.value !== null)
+/** A column of zeros draws nothing, so it counts as no data. */
+function hasBars(points: Point[]): boolean {
+  return points.some((p) => p.value !== null && p.value > 0)
 }
 
 function WeekNotes({ week }: { week: ArcWeek }) {
@@ -108,6 +109,25 @@ function ArcReview({ arcStart }: { arcStart: DateKey }) {
   const volume = volumeSeries(r.keys, get)
   const salah: Point[] = r.keys.map((key) => ({ key, value: PRAYERS.filter((p) => get(key)[`salah.${p.id}`] === true).length }))
 
+  const has = {
+    completion: hasBars(completion),
+    study: hasBars(study),
+    social: social.some((p) => p.value !== null),
+    weight: weight.filter((p) => p.value !== null).length >= 2,
+    volume: deen && hasBars(volume),
+    mood: mood.some((p) => p.value !== null),
+    salah: deen && hasBars(salah),
+  }
+  const waiting = [
+    !has.completion && 'Daily completion',
+    !has.study && 'Study hours',
+    !has.social && 'Social media',
+    !has.weight && 'Weight (two weigh-ins)',
+    deen && !has.volume && 'Workout volume',
+    !has.mood && 'Energy and mood',
+    deen && !has.salah && 'Salah on time',
+  ].filter(Boolean)
+
   return (
     <div className="page wide">
       <div className="review-controls">
@@ -160,79 +180,67 @@ function ArcReview({ arcStart }: { arcStart: DateKey }) {
           <TriangleAlert className="banner-icon" size={18} />
           <div>
             <strong>Most missed: {r.mostMissed.title}</strong>
-            Kept {r.mostMissed.kept} of {r.mostMissed.applicable} days. Make it smaller or anchor it to something you already do, but keep it.
+            Kept {r.mostMissed.kept} of {r.mostMissed.applicable} {dayWord(r.mostMissed.applicable)}. Make it smaller or anchor it to something you already do, but keep it.
           </div>
         </div>
       )}
 
       <div className="chart-grid section">
-        <ChartCard title="Daily completion" sub="Share of the day's rules ticked">
-          <ColumnChart points={completion} color={completionColor} format={pct} max={1} label="Daily completion" />
-          <DataTable rows={completion} format={pct} name="Completion" />
-        </ChartCard>
+        {has.completion && (
+          <ChartCard title="Daily completion" sub="Share of the day's rules ticked">
+            <ColumnChart points={completion} color={completionColor} format={pct} max={1} label="Daily completion" />
+            <DataTable rows={completion} format={pct} name="Completion" />
+          </ChartCard>
+        )}
         <ChartCard title="Core rules kept" sub="Days kept out of days the rule applied">
           <HBars items={r.core.map((c) => ({ label: c.title, kept: c.kept, total: c.applicable }))} />
         </ChartCard>
-        <ChartCard title="Study hours" sub={`Target ${STUDY_TARGET_HOURS} hours a day`}>
-          <ColumnChart points={study} color="var(--series-1)" format={hours} target={{ value: STUDY_TARGET_HOURS, label: `${STUDY_TARGET_HOURS}h` }} label="Study hours per day" />
-          <DataTable rows={study} format={hours} name="Hours" />
-        </ChartCard>
-        <ChartCard title="Social media" sub={`Minutes a day · limit ${SOCIAL_LIMIT_MIN}`}>
-          {hasData(social) ? (
-            <>
-              <ColumnChart points={social} color="var(--series-2)" format={mins} target={{ value: SOCIAL_LIMIT_MIN, label: 'limit' }} label="Social media minutes per day" />
-              <DataTable rows={social} format={mins} name="Minutes" />
-            </>
-          ) : (
-            <div className="empty-chart">No screen time yet. It fills in from the phone.</div>
-          )}
-        </ChartCard>
-        <ChartCard title="Weight" sub="Daily weigh-ins and the 7-day average, in kg">
-          {weight.filter((p) => p.value !== null).length >= 2 ? (
-            <>
-              <LineChart
-                label="Weight"
-                format={kg}
-                series={[
-                  { name: 'Daily', color: '#74809a', points: weight, line: false, dots: true },
-                  { name: '7-day average', color: 'var(--series-1)', points: movingAverage(weight, WEIGHT_WINDOW), line: true, dots: false },
-                ]}
-              />
-              <DataTable rows={weight} format={kg} name="kg" />
-            </>
-          ) : (
-            <div className="empty-chart">Log your weight on at least two days to see the trend.</div>
-          )}
-        </ChartCard>
-        {deen && (
-          <ChartCard title="Workout volume" sub="Total reps logged per session. It should creep up week to week.">
-            {hasData(volume) ? (
-              <>
-                <ColumnChart points={volume} color="var(--series-3)" format={whole} label="Total workout reps per day" />
-                <DataTable rows={volume} format={whole} name="Reps" />
-              </>
-            ) : (
-              <div className="empty-chart">Log your sets from the Workout rule to see your volume here.</div>
-            )}
+        {has.study && (
+          <ChartCard title="Study hours" sub={`Target ${STUDY_TARGET_HOURS} hours a day`}>
+            <ColumnChart points={study} color="var(--series-1)" format={hours} target={{ value: STUDY_TARGET_HOURS, label: `${STUDY_TARGET_HOURS}h` }} label="Study hours per day" />
+            <DataTable rows={study} format={hours} name="Hours" />
           </ChartCard>
         )}
-        <ChartCard title="Energy and mood" sub="1 to 10">
-          {hasData(mood) ? (
-            <>
-              <LineChart label="Mood" format={whole} domain={[0, 10]} series={[{ name: 'Mood', color: 'var(--series-3)', points: mood, line: true, dots: true }]} />
-              <DataTable rows={mood} format={whole} name="Mood" />
-            </>
-          ) : (
-            <div className="empty-chart">Rate your energy on the Today tab to see it here.</div>
-          )}
-        </ChartCard>
-        {deen && (
+        {has.social && (
+          <ChartCard title="Social media" sub={`Minutes a day · limit ${SOCIAL_LIMIT_MIN}`}>
+            <ColumnChart points={social} color="var(--series-2)" format={mins} target={{ value: SOCIAL_LIMIT_MIN, label: 'limit' }} label="Social media minutes per day" />
+            <DataTable rows={social} format={mins} name="Minutes" />
+          </ChartCard>
+        )}
+        {has.weight && (
+          <ChartCard title="Weight" sub="Daily weigh-ins and the 7-day average, in kg">
+            <LineChart
+              label="Weight"
+              format={kg}
+              series={[
+                { name: 'Daily', color: '#74809a', points: weight, line: false, dots: true },
+                { name: '7-day average', color: 'var(--series-1)', points: movingAverage(weight, WEIGHT_WINDOW), line: true, dots: false },
+              ]}
+            />
+            <DataTable rows={weight} format={kg} name="kg" />
+          </ChartCard>
+        )}
+        {has.volume && (
+          <ChartCard title="Workout volume" sub="Total reps logged per session. It should creep up week to week.">
+            <ColumnChart points={volume} color="var(--series-3)" format={whole} label="Total workout reps per day" />
+            <DataTable rows={volume} format={whole} name="Reps" />
+          </ChartCard>
+        )}
+        {has.mood && (
+          <ChartCard title="Energy and mood" sub="1 to 10">
+            <LineChart label="Mood" format={whole} domain={[0, 10]} series={[{ name: 'Mood', color: 'var(--series-3)', points: mood, line: true, dots: true }]} />
+            <DataTable rows={mood} format={whole} name="Mood" />
+          </ChartCard>
+        )}
+        {has.salah && (
           <ChartCard title="Salah on time" sub="Prayers on time each day, out of 5">
             <ColumnChart points={salah} color="var(--series-1)" format={whole} max={5} label="Prayers on time per day" />
             <DataTable rows={salah} format={whole} name="Prayers" />
           </ChartCard>
         )}
       </div>
+
+      {waiting.length > 0 && <p className="charts-note">No data yet for: {waiting.join(', ')}. Each chart appears once you log it.</p>}
 
       {range === 'week' && <WeekNotes week={week} />}
     </div>

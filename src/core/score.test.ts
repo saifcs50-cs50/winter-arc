@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { DEFAULT_SETTINGS, settingsFrom, type DayValues, type Settings } from './rules.ts'
-import { arcSummary, missStreakBefore, ruleAdherence, scoreDay } from './score.ts'
+import { arcSummary, firstActiveDay, missStreakBefore, ruleAdherence, scoreDay } from './score.ts'
 
 // These tests predate the workout plan and keep the old Mon, Tue, Wed, Fri, Sat workout days.
 const SETTINGS: Settings = { ...DEFAULT_SETTINGS, arcStart: '2026-10-01', workoutDays: [1, 2, 3, 5, 6] }
@@ -94,6 +94,43 @@ describe('never miss twice', () => {
 
   test('ignores days before the arc', () => {
     expect(missStreakBefore('2026-10-01', () => ({}), SETTINGS)).toBe(0)
+  })
+})
+
+describe('first recorded day', () => {
+  const START = SETTINGS.arcStart
+  const from15th = (key: string): DayValues => (key === '2026-12-15' ? CORE_DONE : {})
+
+  test('a new user on day 82 has no misses, because nothing was recorded before they started', () => {
+    expect(missStreakBefore('2026-12-21', () => ({}), SETTINGS)).toBe(0)
+    expect(firstActiveDay('2026-12-21', () => ({}), START)).toBeNull()
+  })
+
+  test('the summary counts days from the first recorded day, not from the arc start', () => {
+    expect(arcSummary('2026-12-21', () => ({}), SETTINGS).elapsed).toBe(1)
+    const summary = arcSummary('2026-12-21', from15th, SETTINGS)
+    expect(summary.elapsed).toBe(7)
+    expect(summary.counted).toBe(1)
+  })
+
+  test('misses are counted only from the first recorded day', () => {
+    expect(firstActiveDay('2026-12-21', from15th, START)).toBe('2026-12-15')
+    expect(missStreakBefore('2026-12-21', from15th, SETTINGS)).toBe(5)
+  })
+
+  test('screen time the phone fills in by itself does not count as using the app', () => {
+    const get = (key: string): DayValues => (key === '2026-12-20' ? { socialMin: 40, socialSrc: 'auto' } : {})
+    expect(firstActiveDay('2026-12-21', get, START)).toBeNull()
+    expect(missStreakBefore('2026-12-21', get, SETTINGS)).toBe(0)
+  })
+
+  test('days before the arc do not count as the first recorded day', () => {
+    const get = (key: string): DayValues => (key === '2026-09-30' ? CORE_DONE : {})
+    expect(firstActiveDay('2026-10-05', get, START)).toBeNull()
+  })
+
+  test('nothing has started while no start date is chosen', () => {
+    expect(firstActiveDay('2026-12-21', from15th, null)).toBeNull()
   })
 })
 

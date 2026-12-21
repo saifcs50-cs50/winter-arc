@@ -1,4 +1,5 @@
-import { addDays, arcDayNumber, arcKeys, type DateKey } from './dates.ts'
+import { AUTOMATIC_FIELDS } from './arc.ts'
+import { addDays, arcKeys, type DateKey } from './dates.ts'
 import { applicableRules, isRuleDone, ruleApplies, rulesFor, type DayValues, type RuleDef, type RuleId, type Settings } from './rules.ts'
 
 export interface DayScore {
@@ -47,9 +48,18 @@ function isCounted(key: DateKey, get: ValuesFor, settings: Settings): boolean {
   return scoreDay(key, get(key), settings).coreComplete
 }
 
-/** Streaks count core-complete days. Today only extends a streak once it is complete; it never breaks one. */
+/** The first arc day before `today` that the user recorded something on: the day they started. Null when there is none. */
+export function firstActiveDay(today: DateKey, get: ValuesFor, arcStart: DateKey | null): DateKey | null {
+  if (arcStart === null) return null
+  const recorded = (key: DateKey) => Object.keys(get(key)).some((field) => !AUTOMATIC_FIELDS.has(field))
+  return arcKeys(arcStart).find((key) => key < today && recorded(key)) ?? null
+}
+
+/** Streaks count core-complete days from the first recorded day. Today only extends a streak once it is complete; it never breaks one. */
 export function arcSummary(today: DateKey, get: ValuesFor, settings: Settings): ArcSummary {
-  const keys = settings.arcStart === null ? [] : arcKeys(settings.arcStart).filter((k) => k <= today)
+  const { arcStart } = settings
+  const first = firstActiveDay(today, get, arcStart) ?? today
+  const keys = arcStart === null ? [] : arcKeys(arcStart).filter((k) => k >= first && k <= today)
   const scores = keys.map((k) => scoreDay(k, get(k), settings))
   let best = 0
   let run = 0
@@ -73,11 +83,16 @@ export function arcSummary(today: DateKey, get: ValuesFor, settings: Settings): 
   }
 }
 
-/** How many arc days in a row before `today` missed core. Two means the "never miss twice" rule broke. */
+/**
+ * How many arc days in a row before `today` missed core, counting from the first recorded day, so a new user
+ * who opens the app late in an arc has missed nothing yet. Two means the "never miss twice" rule broke.
+ */
 export function missStreakBefore(today: DateKey, get: ValuesFor, settings: Settings): number {
+  const first = firstActiveDay(today, get, settings.arcStart)
+  if (first === null) return 0
   let misses = 0
   let key = addDays(today, -1)
-  while (arcDayNumber(key, settings.arcStart) !== null && !isCounted(key, get, settings)) {
+  while (key >= first && !isCounted(key, get, settings)) {
     misses++
     key = addDays(key, -1)
   }

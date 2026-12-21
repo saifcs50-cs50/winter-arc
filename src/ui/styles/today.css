@@ -1,0 +1,573 @@
+/* Day nav + progress */
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+}
+
+.icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.date-label {
+  text-align: center;
+  font-weight: 650;
+}
+
+.date-label small {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.progress-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 14px;
+  align-items: center;
+}
+
+.progress-big {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.progress-big small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.progress-track {
+  grid-column: 1 / -1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.core-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.core-badge.done {
+  background: rgba(245, 200, 107, 0.14);
+  color: var(--gold);
+}
+
+.banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-top: 12px;
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.banner.warn {
+  border-color: rgba(250, 178, 25, 0.4);
+  background: rgba(250, 178, 25, 0.08);
+}
+
+.banner.info {
+  border-color: rgba(143, 211, 255, 0.35);
+  background: rgba(143, 211, 255, 0.07);
+}
+
+.banner strong {
+  display: block;
+}
+
+.banner .banner-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.banner.warn .banner-icon {
+  color: var(--warning);
+}
+
+.banner.info .banner-icon {
+  color: var(--ice);
+}
+
+.link-btn {
+  color: var(--ice);
+  font-weight: 600;
+  margin-top: 4px;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Prayer strip */
+.prayer-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.prayer-strip div {
+  padding: 6px 0;
+  border-radius: var(--radius-sm);
+}
+
+.prayer-strip .name {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.prayer-strip .time {
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-place {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.prayer-strip .next {
+  background: rgba(143, 211, 255, 0.1);
+}
+
+.prayer-strip .next .name {
+  color: var(--ice);
+}
+
+.night-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+.night-card .night-line {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.night-line span {
+  white-space: nowrap;
+}
+
+.night-line b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* Rule rows */
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(143, 211, 255, 0.22);
+  border-radius: 0;
+  padding: 10px 12px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.rule.core {
+  border-left: 3px solid var(--ice-deep);
+}
+
+.rule.done {
+  background: rgba(47, 169, 85, 0.08);
+  border-top-color: rgba(76, 208, 112, 0.45);
+}
+
+.rule.core.done {
+  border-left-color: var(--gold);
+}
+
+.rule.resting .rule-title {
+  color: var(--text-2);
+}
+
+.rule-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rule-title {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.rule-hint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  color: transparent;
+  transition: all 0.2s ease;
+}
+
+.done .check,
+.check.on {
+  background: #2fa955;
+  border-color: #2fa955;
+  color: #06140b;
+}
+
+.rule-block {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(143, 211, 255, 0.22);
+  border-radius: 0;
+  padding: 12px 2px 12px 12px;
+}
+
+.rule-block.core {
+  border-left: 3px solid var(--ice-deep);
+}
+
+.rule-block.done {
+  background: rgba(47, 169, 85, 0.08);
+  border-top-color: rgba(76, 208, 112, 0.45);
+}
+
+.rule-block.core.done {
+  border-left-color: var(--gold);
+}
+
+.rule-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--surface-3);
+  color: var(--text);
+  white-space: nowrap;
+  min-height: 44px;
+}
+
+.pill-btn.primary {
+  background: var(--ice);
+  color: #07203a;
+}
+
+.pill-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.salah-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.salah {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  min-height: 64px;
+}
+
+.salah .name {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.salah .time {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.salah.on {
+  background: rgba(47, 169, 85, 0.18);
+  border-color: rgba(76, 208, 112, 0.5);
+}
+
+.salah.on .time {
+  color: #8fe3a8;
+}
+
+.masjid-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.masjid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 44px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+}
+
+.masjid.on {
+  color: var(--gold);
+  border: 1px solid rgba(245, 200, 107, 0.5);
+  background: rgba(245, 200, 107, 0.08);
+}
+
+.meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.meter > div {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ice-deep);
+}
+
+.meter.over > div {
+  background: var(--critical);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--surface-3);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stepper .value {
+  min-width: 56px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+  min-height: 44px;
+}
+
+.toggle.on {
+  background: rgba(47, 169, 85, 0.16);
+  border-color: rgba(76, 208, 112, 0.45);
+  color: #b6f0c6;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.start-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.start-picker .text-input {
+  width: auto;
+  min-height: 44px;
+}
+
+.start-picker .pill-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+}
+
+.text-input,
+.textarea {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.textarea {
+  min-height: 84px;
+  resize: vertical;
+  margin-top: 10px;
+}
+
+.num-input {
+  width: 92px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  text-align: center;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+}
+
+.mood-scale {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.mood-scale button {
+  height: 44px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.mood-scale button[aria-pressed='true'] {
+  background: var(--ice);
+  color: #07203a;
+}
+
+.log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Ten across would be narrower than a finger on a phone. */
+@media (max-width: 520px) {
+  .mood-scale {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* A 30px circle, with room around it for a finger. */
+.rule-head > button[aria-pressed] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -7px;
+  flex: none;
+}
+
+/* The narrowest phones: five times such as "12:07 PM" still have to sit side by side. */
+.salah-grid,
+.masjid-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 360px) {
+  .salah-grid,
+  .masjid-row {
+    gap: 3px;
+  }
+
+  .rule-block .salah {
+    padding-inline: 0;
+  }
+
+  .salah .time {
+    font-size: 11px;
+  }
+
+  .rule-block .masjid {
+    min-width: 0;
+  }
+}

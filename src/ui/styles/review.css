@@ -1,0 +1,205 @@
+/* Review */
+.segmented {
+  display: inline-grid;
+  grid-auto-flow: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.segmented button {
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  min-height: 44px;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chart-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.chart-card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.chart-card .sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 0 8px;
+}
+
+.chart {
+  position: relative;
+  width: 100%;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.chart .axis text {
+  fill: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .grid line {
+  stroke: #1f2a42;
+  stroke-width: 1;
+}
+
+.chart .baseline {
+  stroke: #33415f;
+  stroke-width: 1;
+}
+
+.chart .target line {
+  stroke: var(--text-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.chart .target text {
+  fill: var(--text-2);
+  font-size: 12px;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+  background: #0b1224;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 5;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.chart-tooltip .v {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.chart-tooltip .k {
+  color: var(--text-2);
+}
+
+.chart-tooltip .key {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+.chart-legend .swatch {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.chart-legend .swatch.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.hbars {
+  display: grid;
+  gap: 10px;
+}
+
+.hbar-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  font-size: 13px;
+}
+
+.hbar-row .val {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.hbar-track {
+  grid-column: 1 / -1;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.hbar-track > div {
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--series-1);
+}
+
+.empty-chart {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  padding: 0 12px;
+}
+
+.callout {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.charts-note {
+  margin: 14px 2px 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+/* A halo, so the label stays readable where it crosses a bar. */
+.chart .target text {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+}

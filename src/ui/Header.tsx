@@ -1,6 +1,7 @@
-import { arcDayNumber, ARC_DAYS, daysBetween, phaseOf } from '../core/dates.ts'
+import { arcDayNumber, ARC_DAYS, dayWord, daysBetween, phaseOf } from '../core/dates.ts'
 import type { SyncStatus } from '../core/sync.ts'
 import { useApp } from './AppContext.tsx'
+import { useSyncConfigured } from './useSyncConfigured.ts'
 
 function ago(at: number): string {
   const minutes = Math.round((Date.now() - at) / 60_000)
@@ -31,6 +32,7 @@ export function Header() {
   const { today, settings, status, platform, syncNow } = useApp()
   const { arcStart } = settings
   const day = arcDayNumber(today, arcStart)
+  const showSync = useSyncConfigured(platform, status)
   const sync = syncLabel(status, platform === 'phone' ? 'Mac' : 'Hub')
   let line
   if (day) {
@@ -45,7 +47,7 @@ export function Header() {
     const left = daysBetween(today, arcStart)
     line = (
       <>
-        Starts in {left} {left === 1 ? 'day' : 'days'}
+        Starts in {left} {dayWord(left)}
       </>
     )
   } else {
@@ -58,10 +60,12 @@ export function Header() {
           <div className="brand">WINTER ARC</div>
           <div className="day-line">{line}</div>
         </div>
-        <button className="sync-chip" onClick={syncNow} title={'message' in status ? status.message : 'Sync now'}>
-          <span className={`sync-dot ${sync.tone}`} aria-hidden />
-          {sync.text}
-        </button>
+        {showSync && (
+          <button className="sync-chip" onClick={syncNow} title={'message' in status ? status.message : 'Sync now'}>
+            <span className={`sync-dot ${sync.tone}`} aria-hidden />
+            {sync.text}
+          </button>
+        )}
       </div>
     </header>
   )

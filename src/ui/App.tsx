@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { CalendarDays, ChartColumn, Settings as SettingsIcon, Snowflake } from 'lucide-react'
+import { CalendarDays, ChartColumn, Settings as SettingsIcon, Snowflake, X } from 'lucide-react'
 import { App as CapApp } from '@capacitor/app'
 import { impliedArcStart } from '../core/arc.ts'
 import { toKey, type DateKey } from '../core/dates.ts'
@@ -82,6 +82,7 @@ interface AppProps {
 export function App({ store, transport, platform }: AppProps) {
   const state = useSyncExternalStore(store.subscribe, store.getState)
   const today = useToday(platform)
+  const [previewHidden, setPreviewHidden] = useState(false)
   const [tab, setTab] = useState<Tab>('today')
   const [day, setDay] = useState<DateKey>(today)
   const [overlay, setOverlay] = useState<Overlay>(null)
@@ -172,9 +173,12 @@ export function App({ store, transport, platform }: AppProps) {
       <div className="app">
         <div className={`page ${tab === 'today' || tab === 'settings' ? '' : 'wide'}`}>
           <Header />
-          {previewDate(platform) && (
-            <div className="banner info" style={{ margin: '0 0 12px' }}>
-              Previewing {today}. Remove ?today= from the address to go back.
+          {previewDate(platform) && !previewHidden && (
+            <div className="banner info preview-banner">
+              <span>Previewing {today}</span>
+              <button className="icon-btn" aria-label="Hide preview notice" onClick={() => setPreviewHidden(true)}>
+                <X size={16} />
+              </button>
             </div>
           )}
         </div>

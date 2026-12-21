@@ -1,4 +1,4 @@
-import { ARC_DAYS, arcDayNumber, arcMonths, arcStage, fromKey, weekday, type DateKey } from '../../core/dates.ts'
+import { ARC_DAYS, arcDayNumber, arcMonths, arcStage, dayWord, fromKey, weekday, type DateKey } from '../../core/dates.ts'
 import { arcSummary, scoreDay } from '../../core/score.ts'
 import { useApp } from '../AppContext.tsx'
 import { COMPLETION_RAMP, completionColor } from '../ramp.ts'
@@ -82,21 +82,21 @@ export function ArcView() {
           <div className="label">Days that counted (all 5 core done)</div>
           <div className="value">
             {summary.counted}
-            <small> of {summary.elapsed || ARC_DAYS} {stage === 'running' ? 'so far' : 'days'}</small>
+            <small> of {summary.elapsed || ARC_DAYS} {stage === 'running' ? 'so far' : dayWord(summary.elapsed || ARC_DAYS)}</small>
           </div>
         </div>
         <div className="tile">
           <div className="label">Current streak</div>
           <div className="value">
             {summary.currentStreak}
-            <small> days</small>
+            <small> {dayWord(summary.currentStreak)}</small>
           </div>
         </div>
         <div className="tile">
           <div className="label">Best streak</div>
           <div className="value">
             {summary.bestStreak}
-            <small> days</small>
+            <small> {dayWord(summary.bestStreak)}</small>
           </div>
         </div>
         <div className="tile">

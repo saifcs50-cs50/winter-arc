@@ -175,14 +175,14 @@ export function SocialBlock({ rule, day, values, done }: RowProps) {
   const auto = values.socialSrc === 'auto'
   const noReels = values.noReels === true
   const over = minutes !== null && minutes > SOCIAL_LIMIT_MIN
-  let source = 'Type minutes, or open the phone app to read them'
+  let source = 'Type minutes here. Only the Android app can read it by itself'
   if (auto) source = 'Read from your phone'
   else if (platform === 'phone') source = 'Allow usage access in Settings to fill this in'
   return (
     <div className={`rule-block ${classes(rule, done)}`}>
       <div className="rule-head">
         <CheckMark on={done} />
-        <RuleText rule={rule} hint={minutes === null ? source : `${minutes} of ${SOCIAL_LIMIT_MIN} min · ${source.toLowerCase()}`} />
+        <RuleText rule={rule} hint={minutes === null ? source : `${minutes} of ${SOCIAL_LIMIT_MIN} min · ${source.charAt(0).toLowerCase()}${source.slice(1)}`} />
       </div>
       <div className={`meter ${over ? 'over' : ''}`} aria-hidden>
         <div style={{ width: `${Math.min(100, ((minutes ?? 0) / SOCIAL_LIMIT_MIN) * 100)}%` }} />

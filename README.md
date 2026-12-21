@@ -10,7 +10,15 @@ The full edition ("deen") is built around the five prayers and bonus Islamic goa
 reader and a tasbih counter. The "standard" edition has none of the religious parts. It has a wake-up alarm at a time
 you pick, and bonus goals you choose.
 
-## Today, Arc and Review
+<p>
+  <img src="docs/screenshots/today.png" width="260" alt="Today screen: prayer times in Mecca and the core 5 rules">
+  <img src="docs/screenshots/arc.png" width="260" alt="Arc screen: streaks, the three phases and a calendar coloured by how much was done">
+  <img src="docs/screenshots/review.png" width="260" alt="Review screen: the week's totals and the most missed rule">
+</p>
+
+The screenshots are of the web build, filled with made-up data.
+
+## What the app does
 
 On the Today screen, a "core 5" set of rules decides whether a day counts: five prayers, 3+ hours of study, no Reels
 and social media under 60 minutes, 7+ hours of sleep, and a workout. Bonus rules make the day greener but never decide
@@ -18,10 +26,12 @@ it. Today also has a night plan worked back from your wake-up time so you always
 and in the full edition a workout plan with set logging and a rest timer.
 
 Arc shows a 92-day calendar, current and best streaks, and the three phases. Review has weekly or whole-arc charts,
-the most-missed rule, and Sunday notes.
+the most-missed rule, and Sunday notes. Streaks and misses count from the first day you logged something, so starting
+late in an arc doesn't open on a wall of misses.
 
 On Android the app also reads social-app screen time through usage access, and sets real alarm-clock alarms and
-reminders. Only the daily screen-time total leaves the phone, to sync with the Mac.
+reminders. It saves and syncs each day's total, not the time per app (see
+[`src/platform/phone.ts`](src/platform/phone.ts)).
 
 ## Prayer times and location
 
@@ -42,13 +52,22 @@ and a merge keeps the newest stamp per field, so both sides converge even after 
 hub on port 4747. The phone finds it on the network (Bonjour, then a scan of the local subnet), and you pair them once
 with an 8-letter code shown on the Mac.
 
-The subnet scan used to be the only way, and on a network with a Wi-Fi extender it failed. It sent 500 probes at
-once, about half of them over mobile data, and the probe to the Mac timed out even though the Mac was reachable.
-Bonjour found it in 0.3 s. The scan now skips mobile-data interfaces and has a slower second pass.
+```
+ Android phone                                Mac
+ (its own copy)                               (hub on port 4747, its own copy)
+       | -- 1. find the hub: Bonjour, then a subnet scan --> |
+       | -- 2. pair once with the 8-letter code -----------> |
+       | <- 3. swap stamped fields, the newest one wins ---> |
+```
+
+A network with a Wi-Fi extender broke the first version, which only scanned the subnet. It sent 500 probes at once,
+about half of them over mobile data, and the probe to the Mac timed out even though the Mac was reachable. Bonjour
+found it in 0.3 s. The scan now skips mobile-data interfaces and has a slower second pass.
 
 ## Build and run
 
-You need Node.js 24.2 or newer, because the hub runs TypeScript directly. I developed it on Node 25.
+You need Node.js 24.2 or newer, because the hub runs TypeScript directly. I developed it on Node 25. Without the hub
+the web app runs on its own and sync stays off.
 
 ```sh
 npm ci
@@ -80,9 +99,17 @@ You need the Android SDK and JDK 21.
 
 ## What was tested
 
-The 89 unit tests and the web build pass, and the Swift hub passes the 7 contract tests written from the Node hub's
-behaviour. I didn't rebuild or run the Android app or the Mac app bundles while preparing this repository, so treat
+The 152 unit tests and the web build pass. The 7 contract tests for the Swift hub, written from the Node hub's
+behaviour, are skipped unless you build the Swift binary (see [Mac](#mac)). I didn't rebuild or run the Android app or the Mac app bundles while preparing this repository, so treat
 those two builds as untested here.
+
+## Limits
+
+- Sync is plain HTTP and works only between devices on the same network.
+- There is no iPhone app, and there is one theme (dark).
+- Only the Android app reads screen time by itself. Elsewhere you type the minutes.
+- The prayer location is set in the code, not in the app.
+- There are no published builds yet, so you build it from source.
 
 ## Network and data
 
@@ -95,8 +122,10 @@ those two builds as untested here.
 
 ## Tech
 
-TypeScript, React, Vite and Vitest for the app. Capacitor and a small Java plugin for Android. Node (or a Swift port
-of the same hub) and Swift/WebKit for the Mac side.
+- TypeScript, React and Vite: one codebase for the phone and the Mac window. Vitest for the tests.
+- Capacitor with a small Java plugin: the plugin does what a web view can't (screen time, alarms, finding the hub).
+- A hub in Node, ported to Swift so the standalone Mac app needs no Node.
+- [adhan](https://github.com/batoulapps/adhan-js): prayer times without a server.
 
 ## Licence and credits
 

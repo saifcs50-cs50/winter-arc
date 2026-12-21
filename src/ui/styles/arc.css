@@ -1,0 +1,157 @@
+/* Arc calendar */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.tile {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(143, 211, 255, 0.22);
+  border-radius: 0;
+  padding: 12px 2px;
+}
+
+.tile .label {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.tile .value {
+  font-size: 24px;
+  font-weight: 650;
+  margin-top: 2px;
+}
+
+.tile .value small {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.tile.hero {
+  grid-column: 1 / -1;
+}
+
+.tile.hero .value {
+  font-size: 48px;
+  line-height: 1.05;
+}
+
+.months {
+  display: grid;
+  gap: 14px;
+}
+
+.month-name {
+  font-weight: 650;
+  margin: 0 0 6px 2px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.cal-head {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  font-weight: 600;
+}
+
+.cal-cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 4px 5px;
+  font-size: 12px;
+  font-weight: 650;
+  color: rgba(238, 243, 255, 0.85);
+}
+
+.cal-cell.future {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.cal-cell.today {
+  outline: 2px solid var(--ice);
+  outline-offset: 1px;
+}
+
+.cal-cell .core-mark {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.legend-ramp {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+.legend-ramp span {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.legend .dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-right: 6px;
+}
+
+.phase-bar {
+  display: grid;
+  grid-template-columns: 28fr 35fr 29fr;
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.phase-bar div {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.phase-bar div > span {
+  display: block;
+  height: 100%;
+  background: var(--ice-deep);
+}
+
+.phase-labels {
+  display: grid;
+  grid-template-columns: 28fr 35fr 29fr;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}

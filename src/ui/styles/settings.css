@@ -1,0 +1,126 @@
+/* Settings */
+.settings-list {
+  display: grid;
+  gap: 12px;
+}
+
+.setting h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.setting p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.code-display {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ice);
+  margin: 6px 0;
+}
+
+.day-toggles {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.day-toggles button,
+.app-toggle {
+  height: 44px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.day-toggles button[aria-pressed='true'],
+.app-toggle[aria-pressed='true'] {
+  background: rgba(57, 135, 229, 0.18);
+  border-color: rgba(57, 135, 229, 0.6);
+  color: var(--text);
+}
+
+.app-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.inline-form {
+  display: flex;
+  gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .tabbar {
+    top: 0;
+    bottom: auto;
+    border-top: none;
+    border-bottom: 1px solid var(--line);
+    background: rgba(10, 16, 32, 0.9);
+  }
+
+  .tabbar-inner {
+    height: 52px;
+  }
+
+  .tab {
+    flex-direction: row;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .app {
+    padding-top: 52px;
+    padding-bottom: 32px;
+  }
+
+  .header {
+    top: 52px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .chart-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .months {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Selection is shown by a check as well as colour. */
+.app-toggle[aria-pressed='true']::before {
+  content: '✓ ';
+  color: var(--ice);
+}
+
+.day-toggles button {
+  min-height: 44px;
+}

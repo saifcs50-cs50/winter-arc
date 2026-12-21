@@ -6,7 +6,7 @@ export const FIRST_ARC_START: DateKey = '2026-10-01'
 /** The start date became a choice on this day, so ticks on earlier days belong to the first arc. */
 const CHOICE_ADDED: DateKey = '2026-12-22'
 /** The phone fills these in by itself, also for yesterday, so they don't show that anyone used the app. */
-const AUTOMATIC_FIELDS: ReadonlySet<string> = new Set(['socialMin', 'socialSrc'])
+export const AUTOMATIC_FIELDS: ReadonlySet<string> = new Set(['socialMin', 'socialSrc'])
 const DAY_PREFIX = 'day/'
 
 /**

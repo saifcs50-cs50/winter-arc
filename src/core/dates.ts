@@ -22,6 +22,8 @@ export interface ArcWeek {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+export const dayWord = (count: number) => (count === 1 ? 'day' : 'days')
+
 export function toKey(date: Date): DateKey {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }

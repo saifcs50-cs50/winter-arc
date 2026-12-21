@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ARC_DAYS, arcEnd, ARC_START_MAX, ARC_START_MIN, arcStage, fromKey, isArcStart, type DateKey } from '../../core/dates.ts'
+import { ARC_DAYS, arcEnd, ARC_START_MAX, ARC_START_MIN, arcStage, fromKey, isArcStart, type DateKey, dayWord } from '../../core/dates.ts'
 import { arcSummary } from '../../core/score.ts'
 import { useApp } from '../AppContext.tsx'
 
@@ -44,7 +44,7 @@ function FinishedSummary() {
     <>
       <h3>{ARC_DAYS} days done</h3>
       <p>
-        {summary.counted} of {ARC_DAYS} days counted. Best streak {summary.bestStreak} {summary.bestStreak === 1 ? 'day' : 'days'}, average
+        {summary.counted} of {ARC_DAYS} days counted. Best streak {summary.bestStreak} {dayWord(summary.bestStreak)}, average
         completion {Math.round(summary.averageFraction * 100)}%.
       </p>
       <p>Ready for another {ARC_DAYS}? Everything you logged stays saved under its own date.</p>
