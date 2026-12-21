@@ -95,7 +95,8 @@ You need the Android SDK and JDK 21.
   `JAVA_HOME` to Android Studio's bundled JDK on macOS; change it in `package.json` if yours lives elsewhere.
 - `npm run apk:standard` builds the standard edition as a separate app (`com.winterarc.standard`) that installs next
   to the full one. `npm run build:standard` builds the standard edition for the web.
-- `scripts/check-standard-release.sh` checks that built standard-edition files contain no religious wording.
+- `scripts/check-standard-release.sh` checks a release: both apps are the standard build, and the APK's resources and
+  native code have no religious wording. It doesn't scan the web bundle, which both editions build from the same source.
 
 ## What was tested
 
