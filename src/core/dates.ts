@@ -1,13 +1,16 @@
 /** A local calendar day as `YYYY-MM-DD`. */
 export type DateKey = string
 
-export const ARC_START: DateKey = '2026-10-01'
-export const ARC_END: DateKey = '2026-12-31'
 export const ARC_DAYS = 92
+export const ARC_START_MIN: DateKey = '2020-01-01'
+export const ARC_START_MAX: DateKey = '2099-12-31'
 
 const MS_PER_DAY = 86_400_000
 const INSTALLATION_LAST_DAY = 28
 const MIDDLE_LAST_DAY = 63
+
+/** Where a day sits against the arc; `unset` until a start date is chosen. */
+export type ArcStage = 'unset' | 'before' | 'running' | 'after'
 
 export type Phase = 'Installation' | 'The Middle' | 'The Close'
 
@@ -42,13 +45,40 @@ export function daysBetween(from: DateKey, to: DateKey): number {
   return Math.round((fromKey(to).getTime() - fromKey(from).getTime()) / MS_PER_DAY)
 }
 
-export function arcDayNumber(key: DateKey): number | null {
-  const n = daysBetween(ARC_START, key) + 1
+/** A real calendar day the arc may start on. Synced values and typed dates are checked with this. */
+export function isArcStart(value: unknown): value is DateKey {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  return value >= ARC_START_MIN && value <= ARC_START_MAX && toKey(fromKey(value)) === value
+}
+
+export function arcEnd(start: DateKey): DateKey {
+  return addDays(start, ARC_DAYS - 1)
+}
+
+export function arcStage(key: DateKey, start: DateKey | null): ArcStage {
+  if (start === null) return 'unset'
+  if (key < start) return 'before'
+  return key > arcEnd(start) ? 'after' : 'running'
+}
+
+export function arcDayNumber(key: DateKey, start: DateKey | null): number | null {
+  if (start === null) return null
+  const n = daysBetween(start, key) + 1
   return n >= 1 && n <= ARC_DAYS ? n : null
 }
 
-export function arcKeys(): DateKey[] {
-  return Array.from({ length: ARC_DAYS }, (_, i) => addDays(ARC_START, i))
+export function arcKeys(start: DateKey): DateKey[] {
+  return keysInRange(start, arcEnd(start))
+}
+
+/** The arc's days split by calendar month; three or four groups depending on the start. */
+export function arcMonths(start: DateKey): DateKey[][] {
+  const months = new Map<string, DateKey[]>()
+  for (const key of arcKeys(start)) {
+    const month = key.slice(0, 7)
+    months.set(month, [...(months.get(month) ?? []), key])
+  }
+  return [...months.values()]
 }
 
 export function phaseOf(dayNumber: number): Phase {
@@ -58,23 +88,23 @@ export function phaseOf(dayNumber: number): Phase {
 }
 
 /** Review weeks run Monday to Sunday, clipped to the arc, so the review lands on Sunday. */
-export function weekOf(key: DateKey): ArcWeek | null {
-  if (arcDayNumber(key) === null) return null
+export function weekOf(key: DateKey, arcStart: DateKey): ArcWeek | null {
+  if (arcDayNumber(key, arcStart) === null) return null
   const daysToSunday = (7 - weekday(key)) % 7
   const sunday = addDays(key, daysToSunday)
   const monday = addDays(sunday, -6)
-  const start = arcDayNumber(monday) === null ? ARC_START : monday
-  const end = arcDayNumber(sunday) === null ? ARC_END : sunday
-  const firstSunday = addDays(ARC_START, (7 - weekday(ARC_START)) % 7)
+  const start = arcDayNumber(monday, arcStart) === null ? arcStart : monday
+  const end = arcDayNumber(sunday, arcStart) === null ? arcEnd(arcStart) : sunday
+  const firstSunday = addDays(arcStart, (7 - weekday(arcStart)) % 7)
   const index = daysBetween(firstSunday, sunday) / 7 + 1
   return { index, start, end }
 }
 
-export function arcWeeks(): ArcWeek[] {
+export function arcWeeks(arcStart: DateKey): ArcWeek[] {
   const weeks: ArcWeek[] = []
-  let key = ARC_START
-  while (arcDayNumber(key) !== null) {
-    const week = weekOf(key)!
+  let key = arcStart
+  while (arcDayNumber(key, arcStart) !== null) {
+    const week = weekOf(key, arcStart)!
     weeks.push(week)
     key = addDays(week.end, 1)
   }

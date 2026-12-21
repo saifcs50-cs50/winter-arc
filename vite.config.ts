@@ -8,7 +8,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    env: { TZ: 'Asia/Riyadh' },
+    env: { TZ: process.env.TEST_TZ ?? 'Asia/Riyadh' },
     coverage: {
       include: ['src/**', 'server/**'],
       exclude: ['src/**/*.test.*', 'server/**/*.test.*', 'src/test/**', 'src/main.tsx'],

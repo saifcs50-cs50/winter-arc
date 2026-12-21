@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { CalendarDays, ChartColumn, Settings as SettingsIcon, Snowflake } from 'lucide-react'
 import { App as CapApp } from '@capacitor/app'
+import { impliedArcStart } from '../core/arc.ts'
 import { toKey, type DateKey } from '../core/dates.ts'
 import type { FieldValue } from '../core/merge.ts'
+import { EDITION } from '../core/edition.ts'
 import { settingsFrom } from '../core/rules.ts'
 import { dayRecord, SETTINGS_RECORD, type Store } from '../core/store.ts'
 import { createSyncer, type SyncStatus, type Transport } from '../core/sync.ts'
@@ -20,8 +22,8 @@ import { WorkoutSession } from './overlays/WorkoutSession.tsx'
 const SYNC_EVERY_MS = 60_000
 const CLOCK_TICK_MS = 30_000
 const REMINDERS_DAY_KEY = 'wa.remindersScheduledFor'
-/** Bump when an update must redo reminders on first open (v2: refreshes the alarm category's wording). */
-const REMINDER_SCHEME = 'v2'
+/** Bump when an update must redo reminders on first open (v3: times on the prayer location's clock). */
+const REMINDER_SCHEME = 'v3'
 
 const TABS: { id: Tab; label: string; Icon: typeof Snowflake }[] = [
   { id: 'today', label: 'Today', Icon: Snowflake },
@@ -108,7 +110,8 @@ export function App({ store, transport, platform }: AppProps) {
   }, [store, syncer])
 
   const settingsRecord = state[SETTINGS_RECORD]
-  const settings = useMemo(() => settingsFrom(store.values(SETTINGS_RECORD)), [store, settingsRecord])
+  const impliedStart = useMemo(() => impliedArcStart(state), [state])
+  const settings = useMemo(() => settingsFrom(store.values(SETTINGS_RECORD), EDITION, impliedStart), [store, settingsRecord, impliedStart])
   const settingsRef = useRef(settings)
   settingsRef.current = settings
 

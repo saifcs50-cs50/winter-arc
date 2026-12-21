@@ -1,6 +1,7 @@
 import { addDays, daysBetween, type DateKey } from './dates.ts'
+import { PRAYER_LOCATION } from './config.ts'
 import { planNight } from './night.ts'
-import { formatTime12, prayerTimes, PRAYERS } from './prayer.ts'
+import { formatTime12, isSameClock, prayerTimes, PRAYERS } from './prayer.ts'
 import type { Settings } from './rules.ts'
 
 export interface Reminder {
@@ -33,12 +34,18 @@ function reminderId(key: DateKey, slot: number): number {
   return daysBetween(ID_EPOCH, key) * SLOTS_PER_DAY + slot
 }
 
+/** A time on the clock it belongs to, named when the phone's own clock reads differently. */
+export function clock(at: Date, timeZone: string | undefined, deviceZone?: string): string {
+  const time = formatTime12(at, timeZone)
+  return timeZone === undefined || isSameClock(at, timeZone, deviceZone) ? time : `${time} ${PRAYER_LOCATION.name} time`
+}
+
 function prayerReminders(key: DateKey): Reminder[] {
   const times = prayerTimes(key)
   return PRAYERS.map((p, slot) => ({
     id: reminderId(key, slot),
     at: times[p.id],
-    title: `${p.name} · ${formatTime12(times[p.id])}`,
+    title: `${p.name} · ${clock(times[p.id], PRAYER_LOCATION.timeZone)}`,
     body: PRAYER_BODIES[p.id],
     channel: 'prayer',
   }))
@@ -52,21 +59,21 @@ function nightReminders(key: DateKey, settings: Settings): Reminder[] {
       id: reminderId(key, TICK_SLOT),
       at: night.tickReminder,
       title: 'Tick your day',
-      body: `Log today before screens go off at ${formatTime12(night.screensOff)}.`,
+      body: `Log today before screens go off at ${clock(night.screensOff, night.timeZone)}.`,
       channel: 'night',
     },
     {
       id: reminderId(key, SCREENS_SLOT),
       at: night.screensOff,
       title: 'Screens off',
-      body: `Phone away. Lights out at ${formatTime12(night.lightsOut)}.`,
+      body: `Phone away. Lights out at ${clock(night.lightsOut, night.timeZone)}.`,
       channel: 'night',
     },
     {
       id: reminderId(key, LIGHTS_SLOT),
       at: night.lightsOut,
       title: 'Lights out',
-      body: `${alarmName} at ${formatTime12(night.wake)}. That's your 7 hours.`,
+      body: `${alarmName} at ${clock(night.wake, night.timeZone)}. That's your 7 hours.`,
       channel: 'night',
     },
   ]
@@ -89,10 +96,20 @@ export function buildAlarms(fromKey: DateKey, now: Date, settings: Settings, day
     const night = planNight(key, settings)
     const body =
       night.wakeLabel === 'Tahajjud'
-        ? `Fajr is at ${formatTime12(prayerTimes(addDays(key, 1)).fajr)}.`
+        ? `Fajr is at ${clock(prayerTimes(addDays(key, 1)).fajr, night.timeZone)}.`
         : 'Time to get up. Your Winter Arc day starts now.'
     return { id: reminderId(key, ALARM_SLOT), at: night.wake, title: night.wakeLabel, body, channel: 'night' as const }
   }).filter((a) => a.at.getTime() > now.getTime())
+}
+
+/**
+ * Everything to schedule from now on. It starts with yesterday, because last night's alarm can still be ahead
+ * just after midnight, and so can yesterday's prayers when the location's date is behind this device's.
+ */
+export function buildSchedule(today: DateKey, now: Date, settings: Settings): { reminders: Reminder[]; alarms: Reminder[] } {
+  const from = addDays(today, -1)
+  const days = REMINDER_WINDOW_DAYS + 1
+  return { reminders: buildReminders(from, now, settings, days), alarms: buildAlarms(from, now, settings, days) }
 }
 
 /** What Settings says after rescheduling; the standard edition must never mention prayers. */

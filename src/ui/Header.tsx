@@ -1,4 +1,4 @@
-import { arcDayNumber, ARC_DAYS, ARC_START, daysBetween, phaseOf } from '../core/dates.ts'
+import { arcDayNumber, ARC_DAYS, daysBetween, phaseOf } from '../core/dates.ts'
 import type { SyncStatus } from '../core/sync.ts'
 import { useApp } from './AppContext.tsx'
 
@@ -28,8 +28,9 @@ function syncLabel(status: SyncStatus, peer: string): { text: string; tone: stri
 }
 
 export function Header() {
-  const { today, status, platform, syncNow } = useApp()
-  const day = arcDayNumber(today)
+  const { today, settings, status, platform, syncNow } = useApp()
+  const { arcStart } = settings
+  const day = arcDayNumber(today, arcStart)
   const sync = syncLabel(status, platform === 'phone' ? 'Mac' : 'Hub')
   let line
   if (day) {
@@ -38,8 +39,10 @@ export function Header() {
         Day {day} <small>of {ARC_DAYS} · {phaseOf(day)}</small>
       </>
     )
-  } else if (today < ARC_START) {
-    const left = daysBetween(today, ARC_START)
+  } else if (arcStart === null) {
+    line = <>Pick your first day</>
+  } else if (today < arcStart) {
+    const left = daysBetween(today, arcStart)
     line = (
       <>
         Starts in {left} {left === 1 ? 'day' : 'days'}

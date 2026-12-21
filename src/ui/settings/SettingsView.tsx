@@ -9,6 +9,8 @@ import { Native } from '../../platform/native.ts'
 import { loadPairing, normalizeCode, savePairing } from '../../platform/transports.ts'
 import { scheduleReminders } from '../../platform/phone.ts'
 import { useApp } from '../AppContext.tsx'
+import { ArcDatesSetting } from '../arc/ArcStart.tsx'
+import { PrayerPlace } from '../today/TodayView.tsx'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const CODE_LENGTH = 8
@@ -207,6 +209,7 @@ export function SettingsView() {
       <div className="settings-list">
         {platform === 'mac' ? <MacPairing /> : <PhonePairing />}
 
+        <ArcDatesSetting />
         {!deen && <WakeSettings />}
         {!deen && <BonusPicker />}
 
@@ -250,10 +253,11 @@ export function SettingsView() {
             {PRAYERS.map((p) => (
               <div key={p.id}>
                 <div className="name">{p.name}</div>
-                <div className="time">{formatTime12(times[p.id]).replace(/ (AM|PM)/, '')}</div>
+                <div className="time">{formatTime12(times[p.id], PRAYER_LOCATION.timeZone).replace(/ (AM|PM)/, '')}</div>
               </div>
             ))}
           </div>
+          <PrayerPlace at={times.dhuhr} />
         </div>
         )}
 

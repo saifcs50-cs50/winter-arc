@@ -13,7 +13,7 @@ import { TodayView } from './today/TodayView.tsx'
 /** Anything from the deen edition. The standard edition has no religious goals and must show none of it. */
 const RELIGIOUS = /tahajjud|fajr|dhuhr|\basr\b|maghrib|\bisha\b|salah|adhkar|qur.?an|masjid|istighfar|hisn|prayer|sunnah|kahf|tanzil/i
 
-const standard: Settings = { ...DEFAULT_SETTINGS, edition: 'standard', workoutDays: [1, 2, 3, 5, 6] }
+const standard: Settings = { ...DEFAULT_SETTINGS, edition: 'standard', arcStart: '2026-10-01', workoutDays: [1, 2, 3, 5, 6] }
 const FRIDAY = '2026-10-09'
 const MONDAY = '2026-10-05'
 
@@ -72,6 +72,7 @@ describe('standard edition shows nothing religious', () => {
   test.each([
     ['Today on a Friday', <TodayView day={FRIDAY} onDayChange={() => {}} />, FRIDAY],
     ['Today on a Monday', <TodayView day={MONDAY} onDayChange={() => {}} />, MONDAY],
+    ['Today after the arc', <TodayView day="2027-01-05" onDayChange={() => {}} />, '2027-01-05'],
     ['Settings', <SettingsView />, MONDAY],
     ['Review', <ReviewView />, FRIDAY],
     ['Arc', <ArcView />, FRIDAY],

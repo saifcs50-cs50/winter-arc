@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, settingsFrom, type DayValues, type Settings } from '.
 import { arcSummary, missStreakBefore, ruleAdherence, scoreDay } from './score.ts'
 
 // These tests predate the workout plan and keep the old Mon, Tue, Wed, Fri, Sat workout days.
-const SETTINGS: Settings = { ...DEFAULT_SETTINGS, workoutDays: [1, 2, 3, 5, 6] }
+const SETTINGS: Settings = { ...DEFAULT_SETTINGS, arcStart: '2026-10-01', workoutDays: [1, 2, 3, 5, 6] }
 
 const ALL_SALAH = { 'salah.fajr': true, 'salah.dhuhr': true, 'salah.asr': true, 'salah.maghrib': true, 'salah.isha': true }
 const CORE_DONE: DayValues = {

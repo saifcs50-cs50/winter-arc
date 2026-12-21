@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, type DayValues, type Settings } from './rules.ts'
 import { movingAverage, reviewPeriod, series } from './review.ts'
 
 // These tests predate the workout plan and keep the old Mon, Tue, Wed, Fri, Sat workout days.
-const SETTINGS: Settings = { ...DEFAULT_SETTINGS, workoutDays: [1, 2, 3, 5, 6] }
+const SETTINGS: Settings = { ...DEFAULT_SETTINGS, arcStart: '2026-10-01', workoutDays: [1, 2, 3, 5, 6] }
 
 const days: Record<string, DayValues> = {
   '2026-10-05': { studyHours: 3, socialMin: 40, weight: 80, mood: 6, 'salah.fajr': true, 'masjid.fajr': true, noReels: true },

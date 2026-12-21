@@ -1,17 +1,31 @@
 import { ChevronLeft, ChevronRight, Star, TriangleAlert, Info } from 'lucide-react'
-import { addDays, arcDayNumber, ARC_START, fromKey, weekday, type DateKey } from '../../core/dates.ts'
+import { addDays, arcDayNumber, arcStage, fromKey, weekday, type DateKey } from '../../core/dates.ts'
+import { PRAYER_LOCATION } from '../../core/config.ts'
 import { planNight, wakeAfter } from '../../core/night.ts'
-import { formatTime12, nextPrayer, PRAYERS, prayerTimes } from '../../core/prayer.ts'
+import { formatTime12, isSameClock, nextPrayer, offsetLabel, PRAYERS, prayerTimes } from '../../core/prayer.ts'
 import { GROUP_TITLES, rulesFor, ruleApplies, type RuleDef, type RuleGroup } from '../../core/rules.ts'
 import { missStreakBefore, scoreDay } from '../../core/score.ts'
 import { useApp } from '../AppContext.tsx'
+import { ArcStartCard } from '../arc/ArcStart.tsx'
 import { completionColor } from '../ramp.ts'
 import { AdhkarRow, CheckRow, CounterBlock, JournalBlock, QuranRow, RestRow, SalahBlock, SocialBlock, StudyBlock, WorkoutBlock } from './rows.tsx'
 import { LogSection } from './LogSection.tsx'
 
-const EARLIEST_PRACTICE_DAY = addDays(ARC_START, -3)
+const PRACTICE_DAYS = 3
 const SUNDAY = 0
 const GROUP_ORDER: RuleGroup[] = ['deen', 'mind', 'body', 'night']
+
+/** Days before the arc can be practised on, and the last few days stay open when the arc starts later. */
+function earliestDay(today: DateKey, arcStart: DateKey | null): DateKey {
+  if (arcStart === null) return today
+  return addDays(arcStart < today ? arcStart : today, -PRACTICE_DAYS)
+}
+
+function daySuffix(day: DateKey, arcStart: DateKey | null): string {
+  const number = arcDayNumber(day, arcStart)
+  if (number) return `Day ${number}`
+  return arcStage(day, arcStart) === 'after' ? 'after the arc' : 'practice day'
+}
 
 function dateTitle(day: DateKey, today: DateKey): string {
   if (day === today) return 'Today'
@@ -24,6 +38,7 @@ function RuleView({ rule, day }: { rule: RuleDef; day: DateKey }) {
   const values = get(day)
   const score = scoreDay(day, values, settings)
   if (!ruleApplies(rule, day, settings)) return rule.id === 'workout' ? <RestRow rule={rule} day={day} /> : null
+  const night = planNight(day, settings)
   const props = { rule, day, values, done: score.perRule[rule.id] === true }
   if (rule.id === 'workout') return <WorkoutBlock {...props} />
   switch (rule.kind) {
@@ -42,14 +57,14 @@ function RuleView({ rule, day }: { rule: RuleDef; day: DateKey }) {
     case 'journal':
       return <JournalBlock {...props} />
     case 'check':
-      if (rule.id === 'lightsOut') return <CheckRow {...props} hint={`By ${formatTime12(planNight(day, settings).lightsOut)} tonight`} />
-      if (rule.id === 'screensOff') return <CheckRow {...props} hint={`From ${formatTime12(planNight(day, settings).screensOff)}`} />
+      if (rule.id === 'lightsOut') return <CheckRow {...props} hint={`By ${formatTime12(night.lightsOut, night.timeZone)} tonight`} />
+      if (rule.id === 'screensOff') return <CheckRow {...props} hint={`From ${formatTime12(night.screensOff, night.timeZone)}`} />
       if (rule.id === 'wake') return <CheckRow {...props} hint={`Up by ${formatTime12(wakeAfter(addDays(day, -1), settings))}`} />
       return <CheckRow {...props} />
   }
 }
 
-const compact = (date: Date) => formatTime12(date).replace(/ (AM|PM)/, '')
+const compact = (date: Date, timeZone?: string) => formatTime12(date, timeZone).replace(/ (AM|PM)/, '')
 
 function NightLine({ day }: { day: DateKey }) {
   const { settings } = useApp()
@@ -57,15 +72,25 @@ function NightLine({ day }: { day: DateKey }) {
   return (
     <div className="night-line">
       <span>
-        Screens off <b>{compact(night.screensOff)}</b>
+        Screens off <b>{compact(night.screensOff, night.timeZone)}</b>
       </span>
       <span>
-        Lights out <b>{compact(night.lightsOut)}</b>
+        Lights out <b>{compact(night.lightsOut, night.timeZone)}</b>
       </span>
       <span>
-        {night.wakeLabel} <b>{compact(night.wake)}</b>
+        {night.wakeLabel} <b>{compact(night.wake, night.timeZone)}</b>
       </span>
     </div>
+  )
+}
+
+/** Says whose clock the times are on, and warns when this device's clock reads differently. */
+export function PrayerPlace({ at }: { at: Date }) {
+  const { name, timeZone } = PRAYER_LOCATION
+  return (
+    <p className="prayer-place">
+      {name} time ({offsetLabel(at, timeZone)}){!isSameClock(at, timeZone) && ` · this device is on ${offsetLabel(at)}`}
+    </p>
   )
 }
 
@@ -79,10 +104,11 @@ function PrayerCard({ day }: { day: DateKey }) {
         {PRAYERS.map((p) => (
           <div key={p.id} className={p.id === next ? 'next' : ''}>
             <div className="name">{p.name}</div>
-            <div className="time">{compact(times[p.id])}</div>
+            <div className="time">{compact(times[p.id], PRAYER_LOCATION.timeZone)}</div>
           </div>
         ))}
       </div>
+      <PrayerPlace at={times.dhuhr} />
       <NightLine day={day} />
     </div>
   )
@@ -99,7 +125,7 @@ function NightCard({ day }: { day: DateKey }) {
 function Banners({ day }: { day: DateKey }) {
   const { today, get, settings, goToTab } = useApp()
   if (day !== today) return null
-  const misses = arcDayNumber(today) ? missStreakBefore(today, get, settings) : 0
+  const misses = arcDayNumber(today, settings.arcStart) ? missStreakBefore(today, get, settings) : 0
   return (
     <>
       {misses === 1 && (
@@ -120,7 +146,7 @@ function Banners({ day }: { day: DateKey }) {
           </div>
         </div>
       )}
-      {weekday(today) === SUNDAY && arcDayNumber(today) && (
+      {weekday(today) === SUNDAY && arcDayNumber(today, settings.arcStart) && (
         <div className="banner info">
           <Info className="banner-icon" size={18} />
           <div>
@@ -138,20 +164,18 @@ function Banners({ day }: { day: DateKey }) {
 export function TodayView({ day, onDayChange }: { day: DateKey; onDayChange: (day: DateKey) => void }) {
   const { get, settings, today } = useApp()
   const score = scoreDay(day, get(day), settings)
-  const arcDay = arcDayNumber(day)
   const rules = rulesFor(settings.edition)
   const core = rules.filter((r) => r.core)
   return (
     <div className="page">
       <div className="date-nav">
-        <button className="icon-btn" aria-label="Previous day" disabled={day <= EARLIEST_PRACTICE_DAY} onClick={() => onDayChange(addDays(day, -1))}>
+        <button className="icon-btn" aria-label="Previous day" disabled={day <= earliestDay(today, settings.arcStart)} onClick={() => onDayChange(addDays(day, -1))}>
           <ChevronLeft size={20} />
         </button>
         <div className="date-label">
           {dateTitle(day, today)}
           <small>
-            {fromKey(day).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-            {arcDay ? ` · Day ${arcDay}` : ' · practice day'}
+            {fromKey(day).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · {daySuffix(day, settings.arcStart)}
           </small>
         </div>
         <button className="icon-btn" aria-label="Next day" disabled={day >= today} onClick={() => onDayChange(addDays(day, 1))}>
@@ -173,6 +197,7 @@ export function TodayView({ day, onDayChange }: { day: DateKey; onDayChange: (da
         </div>
       </div>
 
+      {day === today && <ArcStartCard />}
       <Banners day={day} />
       {settings.edition === 'deen' ? <PrayerCard day={day} /> : <NightCard day={day} />}
 

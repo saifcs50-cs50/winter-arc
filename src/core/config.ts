@@ -1,9 +1,17 @@
+export interface PrayerLocation {
+  name: string
+  latitude: number
+  longitude: number
+  /** IANA name, such as `Asia/Riyadh`. Prayer and night times are shown on this clock. */
+  timeZone: string
+}
+
 /**
- * Fixed choices. Only workout days and social apps live in synced settings.
- * Prayer times are worked out for this place; the default is Mecca. Put your own city's name and
- * coordinates here (times show in the device's time zone). The calculation method and Asr rule are set in prayer.ts.
+ * Fixed choices; what the user can change lives in synced settings (see rules.ts).
+ * Prayer times are worked out for this place; the default is Mecca. Put your own city's name, coordinates
+ * and time zone here. The calculation method and Asr rule are set in prayer.ts.
  */
-export const PRAYER_LOCATION = { name: 'Mecca', latitude: 21.4225, longitude: 39.8262 } as const
+export const PRAYER_LOCATION: PrayerLocation = { name: 'Mecca', latitude: 21.4225, longitude: 39.8262, timeZone: 'Asia/Riyadh' }
 export const PRAYER_METHOD = 'Karachi' as const
 export const ASR_MADHAB = 'Shafi' as const
 

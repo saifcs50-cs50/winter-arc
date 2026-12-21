@@ -1,5 +1,5 @@
 import { Check, Dumbbell, ExternalLink, Minus, Plus, BookOpen } from 'lucide-react'
-import { ISTIGHFAR_TARGET, QURANLY_PACKAGE, SOCIAL_LIMIT_MIN, STUDY_TARGET_HOURS } from '../../core/config.ts'
+import { ISTIGHFAR_TARGET, PRAYER_LOCATION, QURANLY_PACKAGE, SOCIAL_LIMIT_MIN, STUDY_TARGET_HOURS } from '../../core/config.ts'
 import type { DateKey } from '../../core/dates.ts'
 import { formatTime12, PRAYERS, prayerTimes } from '../../core/prayer.ts'
 import type { DayValues, RuleDef } from '../../core/rules.ts'
@@ -116,7 +116,7 @@ export function SalahBlock({ rule, day, values, done }: RowProps) {
           return (
             <button key={p.id} className={`salah ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => setDay(day, `salah.${p.id}`, !on)}>
               <span className="name">{p.name}</span>
-              <span className="time">{formatTime12(times[p.id]).replace(' ', ' ')}</span>
+              <span className="time">{formatTime12(times[p.id], PRAYER_LOCATION.timeZone).replace(' ', ' ')}</span>
               {on && <Check size={14} strokeWidth={3} color="#8fe3a8" />}
             </button>
           )

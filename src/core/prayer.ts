@@ -1,6 +1,6 @@
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from 'adhan'
-import { fromKey, type DateKey } from './dates.ts'
-import { PRAYER_LOCATION } from './config.ts'
+import { addDays, daysBetween, fromKey, type DateKey } from './dates.ts'
+import { PRAYER_LOCATION, type PrayerLocation } from './config.ts'
 
 export type PrayerId = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha'
 
@@ -14,27 +14,69 @@ export const PRAYERS: readonly { id: PrayerId; name: string; arabic: string }[] 
 
 export type DayPrayerTimes = Record<PrayerId, Date> & { sunrise: Date }
 
-const coordinates = new Coordinates(PRAYER_LOCATION.latitude, PRAYER_LOCATION.longitude)
-
 function params() {
   const p = CalculationMethod.Karachi()
   p.madhab = Madhab.Shafi
   return p
 }
 
-export function prayerTimes(key: DateKey): DayPrayerTimes {
-  const t = new PrayerTimes(coordinates, fromKey(key), params())
+function timesFor(key: DateKey, { latitude, longitude }: PrayerLocation): PrayerTimes {
+  return new PrayerTimes(new Coordinates(latitude, longitude), fromKey(key), params())
+}
+
+/** The times of calendar day `key` at `location`. */
+export function prayerTimes(key: DateKey, location: PrayerLocation = PRAYER_LOCATION): DayPrayerTimes {
+  let t = timesFor(key, location)
+  // adhan goes by longitude, so near the date line (Samoa, Kiribati) it can answer for the day before or after.
+  const daysOff = daysBetween(dateKeyIn(t.dhuhr, location.timeZone), key)
+  if (daysOff !== 0) t = timesFor(addDays(key, daysOff), location)
   return { fajr: t.fajr, sunrise: t.sunrise, dhuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha }
 }
 
-export function formatTime(date: Date): string {
-  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+const formatters = new Map<string, Intl.DateTimeFormat>()
+
+/** Date and time parts on the clock of `timeZone`, or of this device when it is left out. */
+function clockParts(date: Date, timeZone?: string): Record<string, string> {
+  const id = timeZone ?? ''
+  const formatter =
+    formatters.get(id) ??
+    new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'shortOffset',
+    })
+  formatters.set(id, formatter)
+  return Object.fromEntries(formatter.formatToParts(date).map((p) => [p.type, p.value]))
 }
 
-export function formatTime12(date: Date): string {
-  const h = date.getHours() % 12 || 12
-  const suffix = date.getHours() < 12 ? 'AM' : 'PM'
-  return `${h}:${String(date.getMinutes()).padStart(2, '0')} ${suffix}`
+export function dateKeyIn(date: Date, timeZone?: string): DateKey {
+  const { year, month, day } = clockParts(date, timeZone)
+  return `${year}-${month}-${day}`
+}
+
+export function formatTime(date: Date, timeZone?: string): string {
+  const { hour, minute } = clockParts(date, timeZone)
+  return `${hour}:${minute}`
+}
+
+export function formatTime12(date: Date, timeZone?: string): string {
+  const { hour, minute } = clockParts(date, timeZone)
+  return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) < 12 ? 'AM' : 'PM'}`
+}
+
+/** `GMT+3` for Mecca. It follows daylight saving, so it depends on the date. */
+export function offsetLabel(date: Date, timeZone?: string): string {
+  return clockParts(date, timeZone).timeZoneName
+}
+
+/** Whether two zones show the same time at `date`; the second is this device unless given. */
+export function isSameClock(date: Date, timeZone: string, other?: string): boolean {
+  return offsetLabel(date, timeZone) === offsetLabel(date, other)
 }
 
 /** The prayer whose time is next after `now` today, or null once Isha has passed. */

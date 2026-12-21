@@ -49,7 +49,7 @@ function isCounted(key: DateKey, get: ValuesFor, settings: Settings): boolean {
 
 /** Streaks count core-complete days. Today only extends a streak once it is complete; it never breaks one. */
 export function arcSummary(today: DateKey, get: ValuesFor, settings: Settings): ArcSummary {
-  const keys = arcKeys().filter((k) => k <= today)
+  const keys = settings.arcStart === null ? [] : arcKeys(settings.arcStart).filter((k) => k <= today)
   const scores = keys.map((k) => scoreDay(k, get(k), settings))
   let best = 0
   let run = 0
@@ -77,7 +77,7 @@ export function arcSummary(today: DateKey, get: ValuesFor, settings: Settings): 
 export function missStreakBefore(today: DateKey, get: ValuesFor, settings: Settings): number {
   let misses = 0
   let key = addDays(today, -1)
-  while (arcDayNumber(key) !== null && !isCounted(key, get, settings)) {
+  while (arcDayNumber(key, settings.arcStart) !== null && !isCounted(key, get, settings)) {
     misses++
     key = addDays(key, -1)
   }

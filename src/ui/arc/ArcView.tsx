@@ -1,7 +1,8 @@
-import { ARC_DAYS, arcDayNumber, arcKeys, fromKey, weekday, type DateKey } from '../../core/dates.ts'
+import { ARC_DAYS, arcDayNumber, arcMonths, arcStage, fromKey, weekday, type DateKey } from '../../core/dates.ts'
 import { arcSummary, scoreDay } from '../../core/score.ts'
 import { useApp } from '../AppContext.tsx'
 import { COMPLETION_RAMP, completionColor } from '../ramp.ts'
+import { ArcStartCard } from './ArcStart.tsx'
 
 const WEEKDAY_HEADS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const INSTALLATION_DAYS = 28
@@ -60,20 +61,28 @@ function Month({ keys }: { keys: DateKey[] }) {
 
 export function ArcView() {
   const { today, get, settings } = useApp()
+  const { arcStart } = settings
+  if (arcStart === null) {
+    return (
+      <div className="page wide">
+        <ArcStartCard />
+      </div>
+    )
+  }
   const summary = arcSummary(today, get, settings)
-  const keys = arcKeys()
-  const months = [keys.slice(0, 31), keys.slice(31, 61), keys.slice(61)]
-  const dayNumber = arcDayNumber(today) ?? (today > keys[keys.length - 1] ? ARC_DAYS : 0)
+  const stage = arcStage(today, arcStart)
+  const dayNumber = arcDayNumber(today, arcStart) ?? (stage === 'after' ? ARC_DAYS : 0)
   const phaseFill = (start: number, length: number) => `${Math.max(0, Math.min(1, (dayNumber - start) / length)) * 100}%`
 
   return (
     <div className="page wide">
-      <div className="tiles">
+      <ArcStartCard />
+      <div className={`tiles ${stage === 'after' ? 'section' : ''}`}>
         <div className="tile hero">
           <div className="label">Days that counted (all 5 core done)</div>
           <div className="value">
             {summary.counted}
-            <small> of {summary.elapsed || ARC_DAYS} {summary.elapsed ? 'so far' : 'days'}</small>
+            <small> of {summary.elapsed || ARC_DAYS} {stage === 'running' ? 'so far' : 'days'}</small>
           </div>
         </div>
         <div className="tile">
@@ -121,7 +130,7 @@ export function ArcView() {
 
       <div className="card section">
         <div className="months">
-          {months.map((m) => (
+          {arcMonths(arcStart).map((m) => (
             <Month key={m[0]} keys={m} />
           ))}
         </div>

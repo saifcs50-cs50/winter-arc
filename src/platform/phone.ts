@@ -1,6 +1,6 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { addDays, fromKey, type DateKey } from '../core/dates.ts'
-import { buildAlarms, buildReminders } from '../core/reminders.ts'
+import { buildSchedule } from '../core/reminders.ts'
 import type { Settings } from '../core/rules.ts'
 import { dayRecord, type Store } from '../core/store.ts'
 import { Native } from './native.ts'
@@ -24,7 +24,7 @@ export async function scheduleReminders(today: DateKey, now: Date, settings: Set
   if (pending.notifications.length) {
     await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) })
   }
-  const reminders = buildReminders(today, now, settings)
+  const { reminders, alarms } = buildSchedule(today, now, settings)
   await LocalNotifications.schedule({
     notifications: reminders.map((r) => ({
       id: r.id,
@@ -36,7 +36,7 @@ export async function scheduleReminders(today: DateKey, now: Date, settings: Set
     })),
   })
   await Native.scheduleAlarms({
-    alarms: buildAlarms(today, now, settings).map((a) => ({ id: a.id, at: a.at.getTime(), title: a.title, body: a.body })),
+    alarms: alarms.map((a) => ({ id: a.id, at: a.at.getTime(), title: a.title, body: a.body })),
   })
   return 'ok'
 }

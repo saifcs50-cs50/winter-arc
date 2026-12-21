@@ -2,8 +2,8 @@
 
 [![test](https://github.com/saifcs50-cs50/winter-arc/actions/workflows/test.yml/badge.svg)](https://github.com/saifcs50-cs50/winter-arc/actions/workflows/test.yml)
 
-I built Winter Arc to keep my study, workouts and the five daily prayers on track for 92 days, from 1 October to
-31 December 2026. It has an Android app and a Mac app that sync over your local Wi-Fi or the phone's hotspot, with no
+I built Winter Arc to keep my study, workouts and the five daily prayers on track for 92 days. My own arc ran from 1 October to
+31 December 2026; you pick your own first day, and when an arc ends the app sums it up and offers a new one. It has an Android app and a Mac app that sync over your local Wi-Fi or the phone's hotspot, with no
 cloud and no account.
 
 The full edition ("deen") is built around the five prayers and bonus Islamic goals, with prayer times, an adhkar
@@ -27,11 +27,13 @@ reminders. Only the daily screen-time total leaves the phone, to sync with the M
 
 Prayer times are worked out on the device with [adhan](https://github.com/batoulapps/adhan-js), with no internet
 needed. They're calculated for `PRAYER_LOCATION` in [`src/core/config.ts`](src/core/config.ts), which defaults to
-Mecca; put your own city's name and coordinates there. Times are shown in the device's time zone. If you follow a
+Mecca; put your own city's name, coordinates and time zone there. Times are shown on that city's clock, with the city
+and its offset next to them, even when your device is in another time zone. If you follow a
 different calculation method than Karachi, or a different Asr rule than Shafi'i, change them in
 [`src/core/prayer.ts`](src/core/prayer.ts).
 
-The arc's dates are fixed in [`src/core/dates.ts`](src/core/dates.ts).
+The arc lasts 92 days from the start date you set in the app. The start syncs like any other setting, so the phone and
+the Mac show the same dates.
 
 ## How the sync works
 

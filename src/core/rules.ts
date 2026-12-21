@@ -1,5 +1,5 @@
 import type { FieldValue } from './merge.ts'
-import { weekday, type DateKey } from './dates.ts'
+import { isArcStart, weekday, type DateKey } from './dates.ts'
 import { ISTIGHFAR_TARGET, SOCIAL_LIMIT_MIN, STUDY_TARGET_HOURS, DEFAULT_SOCIAL_APP_IDS, DEFAULT_WORKOUT_DAYS, DEFAULT_WAKE_TIME } from './config.ts'
 import { EDITION, type Edition } from './edition.ts'
 import { PLAN_WORKOUT_DAYS } from '../data/workoutPlan.ts'
@@ -45,6 +45,8 @@ export type DayValues = Readonly<Record<string, FieldValue | undefined>>
 
 export interface Settings {
   edition: Edition
+  /** First day of the arc; null until the user picks one. */
+  arcStart: DateKey | null
   workoutDays: readonly number[]
   socialApps: readonly string[]
   /** Bonus rules the user switched on (standard edition); null means all of them. */
@@ -61,6 +63,7 @@ function defaultWorkoutDays(edition: Edition): readonly number[] {
 
 export const DEFAULT_SETTINGS: Settings = {
   edition: EDITION,
+  arcStart: null,
   workoutDays: defaultWorkoutDays(EDITION),
   socialApps: DEFAULT_SOCIAL_APP_IDS,
   bonusRules: null,
@@ -180,13 +183,15 @@ function listOf(value: FieldValue | undefined): readonly (string | number)[] | n
   return Array.isArray(value) ? value : null
 }
 
-export function settingsFrom(values: DayValues, edition: Edition = EDITION): Settings {
+/** `impliedStart` is the arc start to use when none was saved; see arc.ts. */
+export function settingsFrom(values: DayValues, edition: Edition = EDITION, impliedStart: DateKey | null = null): Settings {
   const workoutDays = listOf(values.workoutDays)?.filter((d): d is number => typeof d === 'number')
   const socialApps = listOf(values.socialApps)?.filter((a): a is string => typeof a === 'string')
   const known = new Set<string>(BONUS_CHOICES.map((r) => r.id))
   const bonusRules = listOf(values.bonusRules)?.filter((id): id is RuleId => typeof id === 'string' && known.has(id))
   return {
     edition,
+    arcStart: isArcStart(values.arcStart) ? values.arcStart : impliedStart,
     workoutDays: workoutDays ?? defaultWorkoutDays(edition),
     socialApps: socialApps ?? DEFAULT_SETTINGS.socialApps,
     bonusRules: bonusRules ?? null,

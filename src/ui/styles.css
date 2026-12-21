@@ -203,6 +203,10 @@ textarea:focus-visible {
   margin-top: 18px;
 }
 
+.page > .section:first-child {
+  margin-top: 0;
+}
+
 .section-title {
   display: flex;
   align-items: baseline;
@@ -386,6 +390,13 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.prayer-place {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
 .prayer-strip .next {
   background: rgba(143, 211, 255, 0.1);
 }
@@ -531,6 +542,11 @@ textarea:focus-visible {
   color: #07203a;
 }
 
+.pill-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .salah-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -667,6 +683,23 @@ textarea:focus-visible {
 .muted {
   color: var(--muted);
   font-size: 12.5px;
+}
+
+.start-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.start-picker .text-input {
+  width: auto;
+  min-height: 44px;
+}
+
+.start-picker .pill-btn {
+  min-height: 44px;
+  padding: 8px 16px;
 }
 
 .text-input,

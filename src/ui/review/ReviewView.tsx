@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react'
-import { ARC_END, ARC_START, arcDayNumber, arcWeeks, weekOf, type ArcWeek, type DateKey } from '../../core/dates.ts'
+import { arcEnd, arcStage, arcWeeks, weekOf, type ArcWeek, type DateKey } from '../../core/dates.ts'
 import { PRAYERS } from '../../core/prayer.ts'
 import { fractionSeries, movingAverage, reviewPeriod, series, type Point } from '../../core/review.ts'
 import { reviewRecord } from '../../core/store.ts'
 import { volumeSeries } from '../../core/workout.ts'
 import { useApp } from '../AppContext.tsx'
+import { ArcStartCard, longDate } from '../arc/ArcStart.tsx'
 import { completionColor } from '../ramp.ts'
 import { ColumnChart, DataTable, HBars, LineChart, shortDate } from './charts.tsx'
 import { SOCIAL_LIMIT_MIN, STUDY_TARGET_HOURS } from '../../core/config.ts'
@@ -19,10 +20,9 @@ const mins = (v: number) => `${Math.round(v)}m`
 const kg = (v: number) => `${v.toFixed(1)}`
 const whole = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1))
 
-function currentWeek(today: DateKey): ArcWeek {
-  if (today < ARC_START) return arcWeeks()[0]
-  if (today > ARC_END) return arcWeeks().at(-1)!
-  return weekOf(today)!
+function currentWeek(today: DateKey, arcStart: DateKey): ArcWeek {
+  const weeks = arcWeeks(arcStart)
+  return weekOf(today, arcStart) ?? (today < arcStart ? weeks[0] : weeks[weeks.length - 1])
 }
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
@@ -75,16 +75,29 @@ function WeekNotes({ week }: { week: ArcWeek }) {
 }
 
 export function ReviewView() {
+  const { arcStart } = useApp().settings
+  if (arcStart === null) {
+    return (
+      <div className="page wide">
+        <ArcStartCard />
+      </div>
+    )
+  }
+  // Keyed, because a new start date (also one that syncs in) can have fewer weeks than the one on screen.
+  return <ArcReview key={arcStart} arcStart={arcStart} />
+}
+
+function ArcReview({ arcStart }: { arcStart: DateKey }) {
   const { today, get, settings } = useApp()
-  const weeks = arcWeeks()
-  const [range, setRange] = useState<Range>('week')
-  const [weekIndex, setWeekIndex] = useState(currentWeek(today).index)
+  const weeks = arcWeeks(arcStart)
+  const stage = arcStage(today, arcStart)
+  const [range, setRange] = useState<Range>(stage === 'after' ? 'arc' : 'week')
+  const [weekIndex, setWeekIndex] = useState(currentWeek(today, arcStart).index)
   const week = weeks[weekIndex - 1]
-  const start = range === 'week' ? week.start : ARC_START
-  const end = range === 'week' ? week.end : ARC_END
-  const effectiveToday = today < ARC_START ? ARC_START : today
+  const start = range === 'week' ? week.start : arcStart
+  const end = range === 'week' ? week.end : arcEnd(arcStart)
+  const effectiveToday = stage === 'before' ? arcStart : today
   const r = reviewPeriod(start, end, effectiveToday, get, settings)
-  const started = arcDayNumber(today) !== null || today > ARC_END
   const deen = settings.edition === 'deen'
 
   const completion = fractionSeries(r.keys, get, settings)
@@ -129,7 +142,7 @@ export function ReviewView() {
         )}
       </div>
 
-      {!started && <div className="banner info">The arc starts on 1 October. The review fills in as you log days.</div>}
+      {stage === 'before' && <div className="banner info">The arc starts on {longDate(arcStart)}. The review fills in as you log days.</div>}
 
       <div className="tiles section">
         <Tile label="Days counted" value={`${r.counted}`} sub={`of ${r.keys.length}`} />
