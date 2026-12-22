@@ -38,7 +38,8 @@ reminders. It saves and syncs each day's total, not the time per app (see
 Prayer times are worked out on the device with [adhan](https://github.com/batoulapps/adhan-js), with no internet
 needed. They're calculated for `PRAYER_LOCATION` in [`src/core/config.ts`](src/core/config.ts), which defaults to
 Mecca; put your own city's name, coordinates and time zone there. Times are shown on that city's clock, with the city
-and its offset next to them, even when your device is in another time zone. If you follow a
+and its offset next to them, even when your device is in another time zone. In the far north and south, where the sun may
+not rise or set, a prayer with no time that day shows a dash and gets no reminder. If you follow a
 different calculation method than Karachi, or a different Asr rule than Shafi'i, change them in
 [`src/core/prayer.ts`](src/core/prayer.ts).
 
@@ -100,7 +101,7 @@ You need the Android SDK and JDK 21.
 
 ## What was tested
 
-The 154 unit tests and the web build pass. The 7 contract tests for the Swift hub, written from the Node hub's
+The 164 unit tests and the web build pass. The 7 contract tests for the Swift hub, written from the Node hub's
 behaviour, are skipped unless you build the Swift binary (see [Mac](#mac)). I didn't rebuild or run the Android app or the Mac app bundles while preparing this repository, so treat
 those two builds as untested here.
 

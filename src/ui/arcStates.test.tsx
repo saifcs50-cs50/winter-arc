@@ -138,3 +138,13 @@ describe('prayer times on Today', () => {
     expect(c.querySelector('.prayer-place')!.textContent).toContain('Mecca time (GMT+3)')
   })
 })
+
+test('before the first day, Review waits instead of calling rules missed', () => {
+  const store = fresh()
+  store.set(SETTINGS_RECORD, 'arcStart', '2027-01-10')
+  const c = open(store, '2027-01-05')
+  goTo('Review')
+  expect(c.textContent).toContain('The arc starts on 10 January 2027')
+  expect(c.textContent).not.toContain('Most missed')
+  expect(c.textContent).not.toContain('Days counted')
+})

@@ -7,7 +7,6 @@ import { Native } from './native.ts'
 
 const PRAYER_CHANNEL = 'wa-prayer'
 const NIGHT_CHANNEL = 'wa-night'
-const DAY_MS = 86_400_000
 
 /** Rebuilds every reminder and the morning alarms for the next three weeks. Safe to call on every open. */
 export async function scheduleReminders(today: DateKey, now: Date, settings: Settings): Promise<'ok' | 'denied'> {
@@ -47,7 +46,7 @@ export async function refreshSocialMinutes(store: Store, settings: Settings, tod
   if (!granted) return 'no-access'
   for (const key of [addDays(today, -1), today]) {
     const from = fromKey(key).getTime()
-    const to = Math.min(Date.now(), from + DAY_MS)
+    const to = Math.min(Date.now(), fromKey(addDays(key, 1)).getTime())
     const { minutes } = await Native.socialMinutes({ from, to, packages: [...settings.socialApps] })
     const rounded = Math.round(minutes)
     const record = dayRecord(key)

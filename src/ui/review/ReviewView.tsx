@@ -97,8 +97,16 @@ function ArcReview({ arcStart }: { arcStart: DateKey }) {
   const week = weeks[weekIndex - 1]
   const start = range === 'week' ? week.start : arcStart
   const end = range === 'week' ? week.end : arcEnd(arcStart)
-  const effectiveToday = stage === 'before' ? arcStart : today
-  const r = reviewPeriod(start, end, effectiveToday, get, settings)
+
+  if (stage === 'before') {
+    return (
+      <div className="page wide">
+        <div className="banner info">The arc starts on {longDate(arcStart)}. The review fills in as you log days.</div>
+      </div>
+    )
+  }
+
+  const r = reviewPeriod(start, end, today, get, settings)
   const deen = settings.edition === 'deen'
 
   const completion = fractionSeries(r.keys, get, settings)
@@ -161,8 +169,6 @@ function ArcReview({ arcStart }: { arcStart: DateKey }) {
           </div>
         )}
       </div>
-
-      {stage === 'before' && <div className="banner info">The arc starts on {longDate(arcStart)}. The review fills in as you log days.</div>}
 
       <div className="tiles section">
         <Tile label="Days counted" value={`${r.counted}`} sub={`of ${r.keys.length}`} />
