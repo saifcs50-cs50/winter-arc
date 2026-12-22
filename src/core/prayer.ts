@@ -33,6 +33,11 @@ export function prayerTimes(key: DateKey, location: PrayerLocation = PRAYER_LOCA
   return { fajr: t.fajr, sunrise: t.sunrise, dhuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha }
 }
 
+/** Shown for a prayer that has no time: inside the polar circles the sun may not rise or set that day. */
+const NO_TIME = '—'
+
+export const hasTime = (date: Date): boolean => !Number.isNaN(date.getTime())
+
 const formatters = new Map<string, Intl.DateTimeFormat>()
 
 /** Date and time parts on the clock of `timeZone`, or of this device when it is left out. */
@@ -60,11 +65,13 @@ export function dateKeyIn(date: Date, timeZone?: string): DateKey {
 }
 
 export function formatTime(date: Date, timeZone?: string): string {
+  if (!hasTime(date)) return NO_TIME
   const { hour, minute } = clockParts(date, timeZone)
   return `${hour}:${minute}`
 }
 
 export function formatTime12(date: Date, timeZone?: string): string {
+  if (!hasTime(date)) return NO_TIME
   const { hour, minute } = clockParts(date, timeZone)
   return `${Number(hour) % 12 || 12}:${minute} ${Number(hour) < 12 ? 'AM' : 'PM'}`
 }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { PRAYER_LOCATION } from './config.ts'
 import { formatTime } from './prayer.ts'
-import { buildAlarms, buildReminders, buildSchedule, clock } from './reminders.ts'
+import { buildAlarms, buildReminders, buildSchedule, clock, scheduleSignature } from './reminders.ts'
 import { DEFAULT_SETTINGS, type Settings } from './rules.ts'
 
 const deen: Settings = { ...DEFAULT_SETTINGS, edition: 'deen' }
@@ -75,5 +75,25 @@ describe('times written in a reminder', () => {
   test('name the city only when the phone reads another clock', () => {
     expect(clock(fajr, 'Asia/Riyadh', 'Asia/Riyadh')).toBe('5:34 AM')
     expect(clock(fajr, 'Asia/Riyadh', 'Asia/Kolkata')).toBe('5:34 AM Mecca time')
+  })
+})
+
+describe('scheduleSignature', () => {
+  const day = '2027-01-10'
+  const base = scheduleSignature(day, deen, 'Asia/Riyadh')
+
+  test('stays the same while nothing that moves a reminder changes', () => {
+    expect(scheduleSignature(day, { ...deen, socialApps: [], arcStart: day }, 'Asia/Riyadh')).toBe(base)
+  })
+
+  test('changes with the day, the wake-up time, the device zone and the prayer location', () => {
+    const london = { name: 'London', latitude: 51.5074, longitude: -0.1278, timeZone: 'Europe/London' }
+    const others = [
+      scheduleSignature('2027-01-11', deen, 'Asia/Riyadh'),
+      scheduleSignature(day, { ...deen, wakeTime: '04:15' }, 'Asia/Riyadh'),
+      scheduleSignature(day, deen, 'Europe/London'),
+      scheduleSignature(day, deen, 'Asia/Riyadh', london),
+    ]
+    expect(new Set([base, ...others]).size).toBe(5)
   })
 })

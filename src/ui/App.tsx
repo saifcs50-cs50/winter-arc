@@ -5,6 +5,7 @@ import { impliedArcStart } from '../core/arc.ts'
 import { toKey, type DateKey } from '../core/dates.ts'
 import type { FieldValue } from '../core/merge.ts'
 import { EDITION } from '../core/edition.ts'
+import { scheduleSignature } from '../core/reminders.ts'
 import { settingsFrom } from '../core/rules.ts'
 import { dayRecord, SETTINGS_RECORD, type Store } from '../core/store.ts'
 import { createSyncer, type SyncStatus, type Transport } from '../core/sync.ts'
@@ -22,8 +23,6 @@ import { WorkoutSession } from './overlays/WorkoutSession.tsx'
 const SYNC_EVERY_MS = 60_000
 const CLOCK_TICK_MS = 30_000
 const REMINDERS_DAY_KEY = 'wa.remindersScheduledFor'
-/** Bump when an update must redo reminders on first open (v3: times on the prayer location's clock). */
-const REMINDER_SCHEME = 'v3'
 
 const TABS: { id: Tab; label: string; Icon: typeof Snowflake }[] = [
   { id: 'today', label: 'Today', Icon: Snowflake },
@@ -116,8 +115,8 @@ export function App({ store, transport, platform }: AppProps) {
   const settingsRef = useRef(settings)
   settingsRef.current = settings
 
-  // Phone only: keep three weeks of reminders scheduled, redone each day and whenever the alarm settings change.
-  const reminderSignature = `${REMINDER_SCHEME}|${today}|${settings.edition}|${settings.wakeTime}|${settings.wakeAlarm}`
+  // Phone only: keep three weeks of reminders scheduled, redone each day and whenever something that moves them changes.
+  const reminderSignature = scheduleSignature(today, settings, Intl.DateTimeFormat().resolvedOptions().timeZone)
   useEffect(() => {
     if (platform !== 'phone' || readFlag(REMINDERS_DAY_KEY) === reminderSignature) return
     scheduleReminders(today, new Date(), settingsRef.current)

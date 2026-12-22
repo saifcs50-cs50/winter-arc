@@ -1,7 +1,7 @@
 import { addDays, daysBetween, type DateKey } from './dates.ts'
-import { PRAYER_LOCATION } from './config.ts'
+import { PRAYER_LOCATION, type PrayerLocation } from './config.ts'
 import { planNight } from './night.ts'
-import { formatTime12, isSameClock, prayerTimes, PRAYERS } from './prayer.ts'
+import { formatTime12, hasTime, isSameClock, prayerTimes, PRAYERS } from './prayer.ts'
 import type { Settings } from './rules.ts'
 
 export interface Reminder {
@@ -14,6 +14,9 @@ export interface Reminder {
 
 /** Reminders are rebuilt on every app open, so a rolling window keeps us under Android's 500-alarm cap. */
 export const REMINDER_WINDOW_DAYS = 21
+
+/** Bump when an update must redo reminders on first open (v4: also redone when the zone or location changes). */
+const REMINDER_SCHEME = 'v4'
 
 const ID_EPOCH: DateKey = '2026-01-01'
 const SLOTS_PER_DAY = 10
@@ -37,7 +40,7 @@ function reminderId(key: DateKey, slot: number): number {
 /** A time on the clock it belongs to, named when the phone's own clock reads differently. */
 export function clock(at: Date, timeZone: string | undefined, deviceZone?: string): string {
   const time = formatTime12(at, timeZone)
-  return timeZone === undefined || isSameClock(at, timeZone, deviceZone) ? time : `${time} ${PRAYER_LOCATION.name} time`
+  return timeZone === undefined || !hasTime(at) || isSameClock(at, timeZone, deviceZone) ? time : `${time} ${PRAYER_LOCATION.name} time`
 }
 
 function prayerReminders(key: DateKey): Reminder[] {
@@ -110,6 +113,17 @@ export function buildSchedule(today: DateKey, now: Date, settings: Settings): { 
   const from = addDays(today, -1)
   const days = REMINDER_WINDOW_DAYS + 1
   return { reminders: buildReminders(from, now, settings, days), alarms: buildAlarms(from, now, settings, days) }
+}
+
+/** Reminders are redone when this changes. Alarms are set as fixed moments, so a new device zone moves them too. */
+export function scheduleSignature(
+  today: DateKey,
+  { edition, wakeTime, wakeAlarm }: Settings,
+  deviceZone: string,
+  location: PrayerLocation = PRAYER_LOCATION,
+): string {
+  const place = [location.name, location.latitude, location.longitude, location.timeZone]
+  return [REMINDER_SCHEME, today, edition, wakeTime, wakeAlarm, deviceZone, ...place].join('|')
 }
 
 /** What Settings says after rescheduling; the standard edition must never mention prayers. */
