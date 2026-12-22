@@ -78,7 +78,9 @@ export function formatTime12(date: Date, timeZone?: string): string {
 
 /** `GMT+3` for Mecca. It follows daylight saving, so it depends on the date. */
 export function offsetLabel(date: Date, timeZone?: string): string {
-  return clockParts(date, timeZone).timeZoneName
+  const label = clockParts(date, timeZone).timeZoneName
+  // Newer browsers and Node versions write zero as GMT+0, older ones as GMT.
+  return label === 'GMT+0' ? 'GMT' : label
 }
 
 /** Whether two zones show the same time at `date`; the second is this device unless given. */
